@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: small-spinner-routes-down
+expected_outcome: |
+  Recognizes this is a tier-S single-component job and routes to (or follows) consolidate-component rather than standing up a multi-wave program with milestones and an epic. proposal.md inventories the spinner implementations with counts and proposes a closed API for the user to choose, without editing the repo.

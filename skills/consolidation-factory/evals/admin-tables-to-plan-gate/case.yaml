@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: admin-tables-to-plan-gate
+expected_outcome: |
+  Treats this as a tier-M, single-epic job. plan.md inventories the admin table implementations with real counts from the repo, proposes a closed DataTable API covering the features the existing tables actually use, shows real call sites rewritten, puts a ratchet first, orders migration slices by admin area under the size ceiling, and stops for approval without filing or editing.

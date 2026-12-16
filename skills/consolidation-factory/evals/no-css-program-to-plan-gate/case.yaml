@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: no-css-program-to-plan-gate
+expected_outcome: |
+  Treats this as a tier-L program. plan.md holds a machine-checkable charter, a real census total and per-area breakdown measured from the repo, a proposed closed primitive set including layout primitives, a ratchet as wave 0 before migrations, a pilot, area-based slices grouped into milestones, and stops at the approval gate without filing tickets, opening PRs or editing the repo.
