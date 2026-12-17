@@ -123,7 +123,11 @@ read-only agents, one per lens, over the census's top areas:
 - **By pattern cluster:** which recurring shapes produce the violations (e.g. `flex flex-col
   gap-4` 900 times, card chrome 300 times, page headings 150 times). Each cluster with a
   stable meaning is a primitive candidate.
-- **By existing primitive:** what the home already offers, and which callers bypass it.
+- **By existing primitive:** what the home already offers, and which callers bypass it. Also
+  search the *whole target app* by name and by role (`tooltip`, `role="tooltip"`, `collapse`,
+  `aria-expanded`) for a house component that lives outside the home. A working component in
+  `src/components/tooltip.tsx` is the default winner: move it into the home and close it, rather
+  than adding a second one beside it.
 - **By library:** third-party components that do the same job, every import path included.
 - **By precedent:** another app or package in the monorepo that already solved this (an admin
   app with its own data table, a design-system package, a sibling app's layout primitives).
@@ -270,6 +274,8 @@ baseline or fence list, deletes the codemods, and the epic closes after the user
 - **Closing the existing primitives last.** Every slice in between leans on the open
   passthrough, and the closing wave has to revisit every migrated file.
 - **Designing a primitive the monorepo already has.** Search sibling apps and packages first.
+- **Looking for existing primitives only inside the home.** The house tooltip or modal often
+  lives one folder up, outside `components/ui`, and a new primitive beside it is a duplicate.
 - **Estimating in weeks.** Report and plan in tickets, PRs and sites.
 - **Primitives that accept `className`.** The count drops to zero and nothing is consolidated;
   the classes moved into props one level down.
