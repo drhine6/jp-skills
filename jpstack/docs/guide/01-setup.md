@@ -22,6 +22,8 @@ The defaults are the same as the `large` budget. Code, prose, and judgment run o
 
 You only override what you care about. A role with no line in the file keeps the skill's default. To restore a default, delete that role's line. A rerun of `/setup-jpstack` keeps any role whose model differs from the default. When a default changes, a file written before the change still pins the old default until you run `/setup-jpstack` again. That run replaces the old defaults it recognizes, tells you which, and keeps your other choices. To drop a pin it does not recognize, delete that role's line or the file first.
 
+In Claude Code, setup saves Claude models without a version, such as `opus xhigh`, so a new Opus needs no rerun. See [When a new model ships](../harness.md#when-a-new-model-ships).
+
 You might be wondering what happens if you use Auto. Set a role to `inherit-parent` or `auto` and jpstack omits the subagent `model` field, so the subagent inherits your parent chat model. Both values mean the same thing, and neither is a model slug. For a panel role the value is a list, and one subagent runs per entry, so the list length sets the panel size. Setup also configures `swarm workers`, the default model for every `/swarm` worker unless a race names a model for each arm.
 
 ## Accept the verification offers, or don't

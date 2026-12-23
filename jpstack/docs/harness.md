@@ -59,9 +59,29 @@ Skills name models by slug, such as `claude-opus-5-5-xhigh-fast`. The last token
 | `claude-<family>-<version>-<effort>[-fast]` | `model: "<family>"` (`opus`, `sonnet`, `haiku`, `fable`) and `effort: "<effort>"`. Drop `-fast`. |
 | A non-Claude slug (`gemini-*`, `gpt-*`, `grok-*`) | Omit `model` so the seat runs on the session model, and say so. A panel then loses vendor diversity; vary the seat's prompt instead. |
 | `auto` or `inherit-parent` | Omit `model`. |
-| A `models.md` value `<model> <effort>` (`opus high`) | `model: "opus"`, `effort: "high"` |
+| Versionless `<family> <effort>` (`opus high`) | `model: "opus"`, `effort: "high"` |
 
 In Codex, OMP and Pi, pass the slug the harness accepts for that family, or omit the model and say so.
+
+### Versionless values
+
+`<family> <effort>` names a Claude family without a version, so it follows the harness to the family's newest model. `models.md` is shared by every harness, so each one must read it:
+
+- **It is a real Claude slug.** Wherever a skill checks a slug's family or vendor, read `fable high` as `claude-fable-*` and `opus high` as `claude-opus-*`. Its effort is the last token.
+- **Claude Code** passes the two fields in the table above.
+- **Codex, OMP and Pi** use the newest available slug of that family at that effort, with `-fast` when the skill's default for the family has it. With none at that effort, use the highest effort below it, else omit the model and say so.
+
+**setup-jpstack** in Claude Code writes every Claude entry this way, because the `Agent` tool cannot select a version: `claude-opus-5-5-xhigh-fast` is written `opus xhigh`, and `claude-fable-5-2-high` is written `fable high`. Drop `-fast`. Apply its old-default replacements and budget first, then convert. Convert saved exact Claude slugs too, and list them when you confirm the roles. If the user wants an exact version for another harness, keep that slug and say Claude Code ignores its version. Non-Claude slugs and aliases do not change.
+
+In other harnesses, setup writes the exact slugs it detected and keeps any versionless value that resolves to one.
+
+### When a new model ships
+
+1. **New version of a family we use.** In Claude Code, do nothing: `opus` follows the harness. Elsewhere, versionless values follow once the harness offers the model; exact slugs need a new value in `models.md`.
+2. **Want a different family or effort now.** Rerun `/setup-jpstack` or edit the role's line in `<home>/jpstack/models.md`. Do not edit skill defaults for a personal choice.
+3. **Shared defaults.** Take the bump from upstream with `jp-upgrading-jp-skills`. Upstream edits the slugs in each skill, so a local bump or a central table conflicts with its next one.
+4. **Cannot wait for upstream.** Find every copy with `git grep -nE '(claude-(opus|fable|sonnet|haiku)|gemini)-[0-9]' -- jpstack` and the prose names with `git grep -nE '(Opus|Fable|Gemini) [0-9]' -- jpstack`. Recheck rules tied to one model, such as which families have a `-fast` slug and when Fable runs outside a panel. If saved files could hold the old default, raise the `# defaults` number everywhere it appears and add the replacement rule to `setup-jpstack` step 2.
+5. **New family.** Also add it to the Models table above and, if it needs its own panel seat, to the families in **arena** Phase A.
 
 ## Features with no neutral equivalent
 
