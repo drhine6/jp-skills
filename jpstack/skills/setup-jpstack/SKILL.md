@@ -7,6 +7,8 @@ description: Configure which models jpstack uses per role and at what reasoning 
 
 Write `<home>/jpstack/models.md`, the models file (called the rule below) that sets jpstack's model per role. jpstack skills read it when they pick a model. [`docs/harness.md`](../../docs/harness.md) defines `<home>` and maps each slug to the subagent tool.
 
+In Claude Code, write Claude models without a version, as `<family> <effort>` (`opus xhigh`). Follow [Versionless values](../../docs/harness.md#versionless-values) for the conversion. The exact slugs below are the defaults to convert from, and a versionless value passes validation when the slug or fields it maps to are detected.
+
 ## Steps
 
 ### 1. Detect available models
@@ -62,6 +64,8 @@ arena cross-judge pool: claude-opus-5-5-high-fast, gemini-4-neon-xhigh
 swarm workers: claude-opus-5-5-high-fast
 interrogate reviewers: claude-fable-5-2-high, claude-opus-5-5-high-fast, gemini-4-neon-xhigh
 ```
+
+In Claude Code the same file holds, for example, `bug-fix: opus xhigh` and `arena runners: fable high, opus high, gemini-4-neon-xhigh`.
 
 ### 6. Confirm
 
