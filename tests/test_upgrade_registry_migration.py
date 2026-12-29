@@ -156,6 +156,51 @@ class UpgradeRegistryMigrationTests(unittest.TestCase):
         for registry in self.registries:
             self.assertEqual(list(registry.iterdir()), [])
 
+    def add_skill(self, name):
+        source = self.skills / name
+        source.mkdir()
+        (source / 'SKILL.md').write_text(name)
+        return source
+
+    def test_unprefixed_skill_is_linked_and_removed_with_its_source(self):
+        source = self.add_skill('consolidate')
+        first = self.relink()
+        self.assertEqual(first.returncode, 0, first.stderr)
+        for registry in self.registries:
+            self.assertEqual((registry / 'consolidate').resolve(), source.resolve())
+        second = self.relink()
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertNotIn('created ', second.stdout)
+        self.assertNotIn('removed ', second.stdout)
+        (source / 'SKILL.md').unlink()
+        source.rmdir()
+        third = self.relink()
+        self.assertEqual(third.returncode, 0, third.stderr)
+        for registry in self.registries:
+            self.assertFalse((registry / 'consolidate').is_symlink())
+
+    def test_unprefixed_skill_name_collisions_abort_before_any_mutation(self):
+        for name, stack in (('alpha', ()), ('why', ('why',))):
+            with self.subTest(name=name):
+                source = self.add_skill(name)
+                self.add_jpstack(*stack)
+                result = self.relink()
+                self.assertNotEqual(result.returncode, 0)
+                self.assertIn('collides', result.stderr)
+                for registry in self.registries:
+                    self.assertEqual(list(registry.iterdir()), [])
+                (source / 'SKILL.md').unlink()
+                source.rmdir()
+
+    def test_this_checkout_links_every_skill(self):
+        self.repo = SCRIPT.parents[3]
+        result = self.relink()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected = {p.parent.name for root in ('skills', 'jpstack/skills')
+                    for p in (self.repo / root).glob('*/SKILL.md')}
+        for registry in self.registries:
+            self.assertEqual({p.name for p in registry.iterdir()}, expected)
+
 
 if __name__ == '__main__':
     unittest.main()

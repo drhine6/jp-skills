@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Link this checkout's skills, jpstack skills and jpstack agents into the standard registries.
 
-jp- skills come from <repo>/skills; jpstack skills come from the vendored copy in
+jp-skills come from <repo>/skills and link under their directory name, usually but not
+always jp- prefixed; jpstack skills come from the vendored copy in
 <repo>/jpstack/skills and link unprefixed. Links always point into this checkout,
 never into an upstream clone. Retired links that this tool owns are removed: legacy
-unprefixed jp links, jp- links whose source directory is gone, and links into a
+unprefixed jp links, links whose source directory is gone, and links into a
 retired pstack install (any path ending in pstack/.../skills/<name>), which jpstack
 replaces.
 """
@@ -47,14 +48,18 @@ def sources(repo: Path):
     if not (repo / 'VERSION').is_file() or not skills.is_dir():
         raise ValueError(f'not a jp-skills checkout: {repo}')
     jp = sorted(p for p in skills.iterdir() if p.is_dir() and (p / 'SKILL.md').is_file())
-    if not jp or any(not p.name.startswith('jp-') or p.is_symlink() for p in jp):
-        raise ValueError('expected a nonempty checkout with only jp- skill directories')
+    if not jp or any(p.is_symlink() for p in jp):
+        raise ValueError('expected a nonempty checkout with only real skill directories')
     stack_dir = repo / 'jpstack' / 'skills'
     stack = sorted(p for p in stack_dir.iterdir() if p.is_dir() and (p / 'SKILL.md').is_file()) \
         if stack_dir.is_dir() else []
-    legacy_names = {p.name[3:] for p in jp}
+    jp_names = {p.name for p in jp}
+    legacy_names = {name[3:] for name in jp_names if name.startswith('jp-')}
+    clashes = sorted(jp_names & legacy_names)
+    if clashes:
+        raise ValueError(f'skill name collides with the legacy name of a jp- skill: {", ".join(clashes)}')
     for p in stack:
-        if p.name.startswith('jp-') or p.name in legacy_names or p.is_symlink():
+        if p.name.startswith('jp-') or p.name in jp_names | legacy_names or p.is_symlink():
             raise ValueError(f'jpstack skill name collides with a jp skill: {p.name}')
     agent_dir = repo / 'jpstack' / 'agents'
     agents = sorted(p for p in agent_dir.iterdir() if p.suffix == '.md' and p.is_file()) \
